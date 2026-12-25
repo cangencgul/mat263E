@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Check: Traffic Flow &amp; Linear Systems</title>
+  <style>
+    /* Reset & Base Theme */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #1e1435;
+      --bg-card: #2c1e4a;
+      --surface: #ffffff;
+      --text-dark: #1f1f1f;
+      --text-muted: #5a5a72;
+      --kahoot-purple: #46178f;
+      --kahoot-purple-dark: #33106b;
+      --red: #e21b3c;
+      --red-dark: #a8122b;
+      --blue: #1368ce;
+      --blue-dark: #0c4b99;
+      --yellow: #d89e00;
+      --yellow-dark: #a17600;
+      --green: #26890c;
+      --green-dark: #1b6308;
+      --radius: 14px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #46178f 0%, #251349 55%, #160c2d 100%);
+      color: #ffffff;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      min-height: 100vh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(180deg, #2ecc71 0%, #26890c 100%);
+      color: #fff;
+      border: none;
+      border-bottom: 5px solid #1b6308;
+      border-radius: 12px;
+      padding: 16px 40px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--kahoot-purple);
+      border: none;
+      border-bottom: 5px solid #d1d5db;
+      border-radius: 12px;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      transition: transform 0.1s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f3ff;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    /* Start Screen */
+    .start-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 40px 28px;
+      text-align: center;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .course-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #f3e8ff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .start-title {
+      font-size: clamp(1.8rem, 4.2vw, 2.7rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .start-subtitle {
+      font-size: 1.05rem;
+      color: #e9d5ff;
+      margin-bottom: 28px;
+      font-weight: 600;
+    }
+
+    .shape-preview {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .shape-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Quiz Top Bar */
+    .quiz-topbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .streak-pill {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Timer Bar */
+    .timer-wrapper {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .timer-circle {
+      min-width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--kahoot-purple);
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #2ecc71, #f1c40f);
+      border-radius: 999px;
+      transition: width 0.1s linear, background-color 0.3s ease;
+    }
+
+    /* Question Card */
+    .question-card {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text-dark);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .question-text {
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 800;
+      color: #1e1b4b;
+      line-height: 1.35;
+    }
+
+    /* 2x2 Kahoot Answer Grid */
+    .answers-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .answer-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 18px 18px;
+      min-height: 92px;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .answer-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-red    { background: var(--red);    border-bottom: 6px solid var(--red-dark); }
+    .answer-blue   { background: var(--blue);   border-bottom: 6px solid var(--blue-dark); }
+    .answer-yellow { background: var(--yellow); border-bottom: 6px solid var(--yellow-dark); }
+    .answer-green  { background: var(--green);  border-bottom: 6px solid var(--green-dark); }
+
+    .answer-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .answer-text {
+      flex: 1;
+      line-height: 1.3;
+    }
+
+    .answer-btn.dimmed {
+      opacity: 0.35;
+      filter: grayscale(30%);
+    }
+
+    .answer-btn.correct-highlight {
+      opacity: 1 !important;
+      outline: 4px solid #ffffff;
+      box-shadow: 0 0 22px rgba(46, 204, 113, 0.9);
+      transform: scale(1.02);
+    }
+
+    .answer-btn.wrong-highlight {
+      opacity: 0.85 !important;
+      outline: 4px solid #ffcccc;
+    }
+
+    /* Feedback Panel */
+    .feedback-panel {
+      width: 100%;
+      margin-top: 18px;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-panel.visible {
+      display: flex;
+    }
+
+    .feedback-correct {
+      background: linear-gradient(135deg, #1b7f2a, #26890c);
+      border: 2px solid #86efac;
+    }
+
+    .feedback-wrong {
+      background: linear-gradient(135deg, #b91c1c, #e21b3c);
+      border: 2px solid #fca5a5;
+    }
+
+    .feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    .feedback-points {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .feedback-explanation {
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 12px 14px;
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+
+    .feedback-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Results Screen */
+    .results-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .results-title {
+      font-size: clamp(1.7rem, 3.8vw, 2.3rem);
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .results-subtitle {
+      color: #e9d5ff;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .score-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .summary-box {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-dark);
+      border-radius: 12px;
+      padding: 16px 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .summary-value {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--kahoot-purple);
+    }
+
+    .summary-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .review-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .review-item {
+      background: #ffffff;
+      color: var(--text-dark);
+      border-radius: 12px;
+      padding: 14px 16px;
+      border-left: 6px solid var(--green);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .review-item.incorrect {
+      border-left-color: var(--red);
+    }
+
+    .review-q {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: #1e1b4b;
+    }
+
+    .review-meta {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .review-meta.ok { color: var(--green); }
+    .review-meta.no { color: var(--red); }
+
+    .review-exp {
+      font-size: 0.88rem;
+      color: #4b5563;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 680px) {
+      .answers-grid {
+        grid-template-columns: 1fr;
+      }
+      .answer-btn {
+        min-height: 70px;
+        padding: 14px 16px;
+      }
+      .score-summary {
+        grid-template-columns: 1fr;
+      }
+      .feedback-actions {
+        justify-content: stretch;
+      }
+      .feedback-actions .btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- START SCREEN -->
+    <section id="start-screen" class="screen active" aria-label="Start Quiz">
+      <div class="start-card">
+        <div class="course-badge">MAT263E • Computational Linear Algebra</div>
+        <h1 class="start-title">Quick Check: Traffic Flow &amp; Linear Systems</h1>
+        <p class="start-subtitle">4 questions &bull; Speed bonus scoring &bull; No login required</p>
+
+        <div class="shape-preview" aria-hidden="true">
+          <div class="shape-dot answer-red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="12,3 22,20 2,20"/></svg>
+          </div>
+          <div class="shape-dot answer-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="12,2 22,12 12,22 2,12"/></svg>
+          </div>
+          <div class="shape-dot answer-yellow">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div class="shape-dot answer-green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+          </div>
+        </div>
+
+        <button id="start-btn" class="btn-primary" type="button">Start Quiz</button>
+      </div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="screen" aria-label="Quiz Question">
+      <div class="quiz-topbar">
+        <div id="progress-pill" class="stat-pill">Question 1/4</div>
+        <div class="stat-group">
+          <div id="streak-pill" class="stat-pill streak-pill" style="display: none;">🔥 Streak: 0</div>
+          <div id="score-pill" class="stat-pill">Score: 0</div>
+        </div>
+      </div>
+
+      <div class="timer-wrapper">
+        <div id="timer-circle" class="timer-circle" aria-live="polite">20</div>
+        <div class="timer-track">
+          <div id="timer-fill" class="timer-fill"></div>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <h2 id="question-text" class="question-text"></h2>
+      </div>
+
+      <div id="answers-grid" class="answers-grid"></div>
+
+      <div id="feedback-panel" class="feedback-panel" aria-live="polite">
+        <div class="feedback-header">
+          <div id="feedback-title" class="feedback-title"></div>
+          <div id="feedback-points" class="feedback-points"></div>
+        </div>
+        <div id="feedback-correct-answer" style="font-weight: 700; font-size: 0.96rem;"></div>
+        <div id="feedback-explanation" class="feedback-explanation"></div>
+        <div class="feedback-actions">
+          <button id="next-btn" class="btn-secondary" type="button">Next Question &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="results-screen" class="screen" aria-label="Quiz Results">
+      <div class="results-card">
+        <h2 class="results-title">Quiz Complete!</h2>
+        <p id="results-subtitle" class="results-subtitle">Great job reviewing traffic flow &amp; linear systems.</p>
+
+        <div class="score-summary">
+          <div class="summary-box">
+            <div id="final-score" class="summary-value">0</div>
+            <div class="summary-label">Total Score</div>
+          </div>
+          <div class="summary-box">
+            <div id="final-accuracy" class="summary-value">0%</div>
+            <div class="summary-label">Accuracy</div>
+          </div>
+          <div class="summary-box">
+            <div id="final-correct" class="summary-value">0/4</div>
+            <div class="summary-label">Correct</div>
+          </div>
+        </div>
+
+        <div id="review-list" class="review-list"></div>
+
+        <button id="replay-btn" class="btn-primary" type="button">Play Again</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TIME_LIMIT_SEC = 20;
+      const MAX_POINTS = 1000;
+
+      // Quiz questions, options, correct answers, and explanations
+      const QUIZ_DATA = [
+        {
+          question: "Why do intersection flow-conservation equations (\u03A3 In = \u03A3 Out) alone usually fail to produce a unique solution?",
+          options: [
+            { key: "A", text: "The matrix A is always symmetric." },
+            { key: "B", text: "The system is underdetermined because m intersections yield at most m-1 independent equations." },
+            { key: "C", text: "Traffic flows cannot be represented as linear equations." },
+            { key: "D", text: "All diagonal entries are nonzero." }
+          ],
+          correct: "B",
+          explanation: "Additional route-balance equations are needed to make the system square and uniquely solvable."
+        },
+        {
+          question: "Why is partial pivoting (PA = LU) required when solving sparse traffic-flow matrices with Gaussian elimination?",
+          options: [
+            { key: "A", text: "It makes the matrix symmetric positive definite." },
+            { key: "B", text: "It reduces the number of unknowns in the network." },
+            { key: "C", text: "It prevents division by zero (when diagonal entries are 0) and improves numerical stability." },
+            { key: "D", text: "It guarantees that all traffic flows are positive." }
+          ],
+          correct: "C",
+          explanation: "Flow matrices frequently contain zero diagonal entries, so row swaps are necessary."
+        },
+        {
+          question: "Suppose you test 5 different traffic inflow vectors (b\u2081, ..., b\u2085) during the day while the road network (A) stays fixed. Why is PA = LU more efficient than running Gaussian elimination from scratch each time?",
+          options: [
+            { key: "A", text: "The O(n\u00B3) factorization is computed only once; each new b only needs O(n\u00B2) forward/back substitution." },
+            { key: "B", text: "LU decomposition skips back substitution entirely." },
+            { key: "C", text: "PA = LU eliminates the need to check residuals." },
+            { key: "D", text: "Each inflow vector requires a different pivot matrix P." }
+          ],
+          correct: "A",
+          explanation: "Reusing the L and U factors saves significant computation across multiple scenarios."
+        },
+        {
+          question: "A very small residual norm (\u2016Ax - b\u2016\u2082 \u2248 10\u207B\u00B9\u2075) confirms that:",
+          options: [
+            { key: "A", text: "No road in the real city will ever experience congestion." },
+            { key: "B", text: "Our linear model assumptions are 100% realistic." },
+            { key: "C", text: "The computed vector x satisfies the linear system Ax = b to machine precision." },
+            { key: "D", text: "The matrix A has a condition number of zero." }
+          ],
+          correct: "C",
+          explanation: "A tiny residual verifies numerical accuracy of the solver, not real-world model validity."
+        }
+      ];
+
+      // Kahoot-style visual styles & inline SVG icons for A, B, C, D
+      const BUTTON_STYLES = [
+        {
+          cls: "answer-red",
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white" aria-hidden="true"><polygon points="12,3 22,20 2,20"/></svg>'
+        },
+        {
+          cls: "answer-blue",
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white" aria-hidden="true"><polygon points="12,2 22,12 12,22 2,12"/></svg>'
+        },
+        {
+          cls: "answer-yellow",
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>'
+        },
+        {
+          cls: "answer-green",
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="white" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>'
+        }
+      ];
+
+      // State
+      let currentIndex = 0;
+      let totalScore = 0;
+      let streak = 0;
+      let answered = false;
+      let timerInterval = null;
+      let timeRemainingMs = TIME_LIMIT_SEC * 1000;
+      let questionResults = [];
+
+      // DOM elements
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultsScreen = document.getElementById("results-screen");
+
+      const startBtn = document.getElementById("start-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const replayBtn = document.getElementById("replay-btn");
+
+      const progressPill = document.getElementById("progress-pill");
+      const streakPill = document.getElementById("streak-pill");
+      const scorePill = document.getElementById("score-pill");
+      const timerCircle = document.getElementById("timer-circle");
+      const timerFill = document.getElementById("timer-fill");
+
+      const questionText = document.getElementById("question-text");
+      const answersGrid = document.getElementById("answers-grid");
+
+      const feedbackPanel = document.getElementById("feedback-panel");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackPoints = document.getElementById("feedback-points");
+      const feedbackCorrectAnswer = document.getElementById("feedback-correct-answer");
+      const feedbackExplanation = document.getElementById("feedback-explanation");
+
+      const finalScoreEl = document.getElementById("final-score");
+      const finalAccuracyEl = document.getElementById("final-accuracy");
+      const finalCorrectEl = document.getElementById("final-correct");
+      const resultsSubtitle = document.getElementById("results-subtitle");
+      const reviewList = document.getElementById("review-list");
+
+      function showScreen(screenEl) {
+        startScreen.classList.remove("active");
+        quizScreen.classList.remove("active");
+        resultsScreen.classList.remove("active");
+        screenEl.classList.add("active");
+      }
+
+      function startQuiz() {
+        currentIndex = 0;
+        totalScore = 0;
+        streak = 0;
+        questionResults = [];
+        updateHud();
+        showScreen(quizScreen);
+        loadQuestion();
+      }
+
+      function updateHud() {
+        progressPill.textContent = "Question " + (currentIndex + 1) + "/" + QUIZ_DATA.length;
+        scorePill.textContent = "Score: " + totalScore.toLocaleString();
+        if (streak > 1) {
+          streakPill.style.display = "inline-flex";
+          streakPill.textContent = "\uD83D\uDD25 Streak: " + streak;
+        } else {
+          streakPill.style.display = "none";
+        }
+      }
+
+      function loadQuestion() {
+        answered = false;
+        clearTimer();
+
+        const item = QUIZ_DATA[currentIndex];
+        updateHud();
+
+        questionText.textContent = item.question;
+        feedbackPanel.className = "feedback-panel";
+        answersGrid.innerHTML = "";
+
+        item.options.forEach(function (opt, idx) {
+          const style = BUTTON_STYLES[idx];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "answer-btn " + style.cls;
+          btn.dataset.key = opt.key;
+          btn.innerHTML =
+            '<span class="answer-icon">' + style.svg + '</span>' +
+            '<span class="answer-text"><strong>' + opt.key + '.</strong> ' + escapeHtml(opt.text) + '</span>';
+          btn.addEventListener("click", function () {
+            handleAnswer(opt.key);
+          });
+          answersGrid.appendChild(btn);
+        });
+
+        startTimer();
+      }
+
+      function startTimer() {
+        timeRemainingMs = TIME_LIMIT_SEC * 1000;
+        updateTimerUI();
+
+        const tickMs = 100;
+        timerInterval = setInterval(function () {
+          timeRemainingMs = Math.max(0, timeRemainingMs - tickMs);
+          updateTimerUI();
+          if (timeRemainingMs <= 0) {
+            clearTimer();
+            handleAnswer(null);
+          }
+        }, tickMs);
+      }
+
+      function clearTimer() {
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function updateTimerUI() {
+        const secondsLeft = Math.ceil(timeRemainingMs / 1000);
+        const pct = (timeRemainingMs / (TIME_LIMIT_SEC * 1000)) * 100;
+        timerCircle.textContent = secondsLeft;
+        timerFill.style.width = pct + "%";
+
+        if (pct > 50) {
+          timerFill.style.background = "linear-gradient(90deg, #2ecc71, #a3e635)";
+        } else if (pct > 25) {
+          timerFill.style.background = "linear-gradient(90deg, #f59e0b, #facc15)";
+        } else {
+          timerFill.style.background = "linear-gradient(90deg, #dc2626, #ef4444)";
+        }
+      }
+
+      function handleAnswer(selectedKey) {
+        if (answered) return;
+        answered = true;
+        clearTimer();
+
+        const item = QUIZ_DATA[currentIndex];
+        const isTimeout = selectedKey === null;
+        const isCorrect = selectedKey === item.correct;
+
+        let pointsEarned = 0;
+        if (isCorrect) {
+          // Speed bonus: between 500 and 1000 points based on remaining time
+          const timeRatio = timeRemainingMs / (TIME_LIMIT_SEC * 1000);
+          pointsEarned = Math.round(500 + 500 * timeRatio);
+          totalScore += pointsEarned;
+          streak += 1;
+        } else {
+          streak = 0;
+        }
+
+        questionResults.push({
+          question: item.question,
+          selected: selectedKey,
+          correct: item.correct,
+          correctText: item.options.find(function (o) { return o.key === item.correct; }).text,
+          isCorrect: isCorrect,
+          isTimeout: isTimeout,
+          points: pointsEarned,
+          explanation: item.explanation
+        });
+
+        // Highlight answer buttons
+        const buttons = answersGrid.querySelectorAll(".answer-btn");
+        buttons.forEach(function (btn) {
+          btn.disabled = true;
+          const key = btn.dataset.key;
+          if (key === item.correct) {
+            btn.classList.add("correct-highlight");
+          } else if (key === selectedKey && !isCorrect) {
+            btn.classList.add("wrong-highlight");
+          } else {
+            btn.classList.add("dimmed");
+          }
+        });
+
+        updateHud();
+
+        // Populate feedback panel
+        feedbackPanel.classList.remove("feedback-correct", "feedback-wrong");
+        if (isCorrect) {
+          feedbackPanel.classList.add("feedback-correct");
+          feedbackTitle.textContent = "\u2705 Correct!";
+          feedbackPoints.textContent = "+" + pointsEarned + " pts";
+        } else if (isTimeout) {
+          feedbackPanel.classList.add("feedback-wrong");
+          feedbackTitle.textContent = "\u23F0 Time's Up!";
+          feedbackPoints.textContent = "+0 pts";
+        } else {
+          feedbackPanel.classList.add("feedback-wrong");
+          feedbackTitle.textContent = "\u274C Incorrect";
+          feedbackPoints.textContent = "+0 pts";
+        }
+
+        const rightOption = item.options.find(function (o) { return o.key === item.correct; });
+        feedbackCorrectAnswer.textContent = "Correct answer: " + item.correct + ". " + rightOption.text;
+        feedbackExplanation.textContent = item.explanation;
+
+        nextBtn.textContent = currentIndex === QUIZ_DATA.length - 1
+          ? "See Results \u2192"
+          : "Next Question \u2192";
+
+        feedbackPanel.classList.add("visible");
+      }
+
+      function goToNext() {
+        if (currentIndex < QUIZ_DATA.length - 1) {
+          currentIndex += 1;
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        clearTimer();
+        showScreen(resultsScreen);
+
+        const correctCount = questionResults.filter(function (r) { return r.isCorrect; }).length;
+        const accuracy = Math.round((correctCount / QUIZ_DATA.length) * 100);
+
+        finalScoreEl.textContent = totalScore.toLocaleString();
+        finalAccuracyEl.textContent = accuracy + "%";
+        finalCorrectEl.textContent = correctCount + "/" + QUIZ_DATA.length;
+
+        if (accuracy === 100) {
+          resultsSubtitle.textContent = "Perfect score! You mastered traffic flow & linear systems.";
+        } else if (accuracy >= 75) {
+          resultsSubtitle.textContent = "Strong work! Review any missed explanation below.";
+        } else {
+          resultsSubtitle.textContent = "Good effort! Check the explanations and try again.";
+        }
+
+        reviewList.innerHTML = "";
+        questionResults.forEach(function (res, i) {
+          const div = document.createElement("div");
+          div.className = "review-item" + (res.isCorrect ? "" : " incorrect");
+          const statusLabel = res.isCorrect
+            ? "Correct (+" + res.points + " pts)"
+            : res.isTimeout
+              ? "Time's Up \u2022 Correct: " + res.correct
+              : "Your answer: " + res.selected + " \u2022 Correct: " + res.correct;
+
+          div.innerHTML =
+            '<div class="review-q">Q' + (i + 1) + ": " + escapeHtml(res.question) + "</div>" +
+            '<div class="review-meta ' + (res.isCorrect ? "ok" : "no") + '">' + escapeHtml(statusLabel) + "</div>" +
+            '<div class="review-exp"><strong>Answer:</strong> ' + escapeHtml(res.correctText) + " &mdash; " + escapeHtml(res.explanation) + "</div>";
+          reviewList.appendChild(div);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // Wire events
+      startBtn.addEventListener("click", startQuiz);
+      nextBtn.addEventListener("click", goToNext);
+      replayBtn.addEventListener("click", startQuiz);
+    })();
+  </script>
+</body>
+</html>
