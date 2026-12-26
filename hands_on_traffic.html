@@ -3,83 +3,98 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Hands-on Activity: Traffic Flow & Route-Balance</title>
+<title>Hands-on Activity: Traffic Flow & Route-Balance (MAT263E)</title>
 <style>
   :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; }
   * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
   body { margin:0; background:var(--bg); color:var(--text); padding:20px; line-height:1.45; }
-  .wrap { max-width:960px; margin:0 auto; display:grid; gap:16px; }
+  .wrap { max-width:980px; margin:0 auto; display:grid; gap:16px; }
   .card { background:var(--card); border:1px solid #334155; border-radius:12px; padding:16px; }
   h1 { font-size:1.35rem; margin:0 0 6px; }
   h2 { font-size:1rem; margin:0 0 10px; color:var(--accent); }
   .sub { color:var(--muted); font-size:0.9rem; margin:0; }
   .grid { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; }
   @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
-  .controls { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
-  button { background:#334155; color:#fff; border:1px solid #475569; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+  button, select { background:#334155; color:#fff; border:1px solid #475569; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.9rem; }
   button.active { background:var(--bad); border-color:#f87171; }
-  input[type="range"] { width:160px; accent-color:var(--accent); }
-  table { width:100%; border-collapse:collapse; font-size:0.9rem; }
-  th, td { padding:7px 6px; border-bottom:1px solid #334155; text-align:left; }
-  .badge { padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:700; color:#0f172a; }
+  input[type="range"] { width:180px; accent-color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  th, td { padding:6px 5px; border-bottom:1px solid #334155; text-align:left; }
+  .badge { padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; color:#0f172a; }
   .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; font-size:0.86rem; }
   .step { background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px; }
   .step b { color:var(--accent); display:block; margin-bottom:4px; }
   code { background:#0f172a; padding:2px 5px; border-radius:4px; color:#7dd3fc; }
   .norm { margin-top:10px; font-size:0.85rem; color:var(--muted); }
-  svg text { font-size:12px; font-weight:600; fill:#f8fafc; }
+  svg text { font-size:11px; font-weight:600; fill:#f8fafc; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="card">
-    <h1>Hands-on Activity: Road Closure & Route-Balance</h1>
-    <p class="sub">Interactive 4-node, 6-road network (MAT263E · <code>Ax = b</code> with live residual verification).</p>
+    <h1>Hands-on Activity: Road Closure &amp; Route-Balance</h1>
+    <p class="sub">Interactive 5-node (K1–K5), 7-road (x1–x7) network (MAT263E · <code>A(α)x = b</code> solved via partial pivoting <code>PA = LU</code>).</p>
   </div>
 
   <div class="card controls">
     <div>
-      <button id="toggleClose" type="button">road_closed = 0 (All Open)</button>
+      <label for="scenario"><b>Scenario:</b></label><br />
+      <select id="scenario">
+        <option value="Normal">Normal (b = [1000,400,300,400,0,0,0])</option>
+        <option value="Pik">Peak Hour (Pik Saat)</option>
+      </select>
     </div>
     <div>
-      <label for="alpha"><b>alpha:</b> <span id="alphaVal">1.0</span></label><br />
-      <input id="alpha" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+      <label for="alpha"><b>alpha (x1/x2):</b> <span id="alphaVal">1.0</span></label><br />
+      <input id="alpha" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
     </div>
-    <button id="resetBtn" type="button">Reset Baseline</button>
+    <div>
+      <br />
+      <button id="toggleClose" type="button">x4 Open (Kuzey Bypass)</button>
+    </div>
+    <div>
+      <br />
+      <button id="resetBtn" type="button">Reset Baseline</button>
+    </div>
   </div>
 
   <div class="grid">
     <div class="card">
       <h2>Live Traffic Network Diagram</h2>
-      <svg id="net" viewBox="0 0 420 250" width="100%" height="230">
-        <!-- Edges -->
-        <line id="e1" x1="60" y1="60" x2="210" y2="60" stroke="#22c55e" stroke-width="6" />
-        <line id="e2" x1="60" y1="60" x2="60" y2="190" stroke="#22c55e" stroke-width="6" />
-        <line id="e3" x1="210" y1="60" x2="60" y2="190" stroke="#22c55e" stroke-width="6" />
-        <line id="e4" x1="210" y1="60" x2="360" y2="60" stroke="#22c55e" stroke-width="6" />
-        <line id="e5" x1="60" y1="190" x2="360" y2="190" stroke="#22c55e" stroke-width="6" />
-        <line id="e6" x1="360" y1="60" x2="360" y2="190" stroke="#22c55e" stroke-width="6" />
+      <svg id="net" viewBox="0 0 460 270" width="100%" height="250">
+        <!-- Edges (x1..x7) -->
+        <line id="e1" x1="60" y1="135" x2="170" y2="65" stroke="#22c55e" stroke-width="6" />
+        <line id="e2" x1="60" y1="135" x2="170" y2="205" stroke="#22c55e" stroke-width="6" />
+        <line id="e3" x1="170" y1="65" x2="290" y2="135" stroke="#22c55e" stroke-width="6" />
+        <line id="e4" x1="170" y1="65" x2="395" y2="65" stroke="#22c55e" stroke-width="6" />
+        <line id="e5" x1="170" y1="205" x2="290" y2="135" stroke="#22c55e" stroke-width="6" />
+        <line id="e6" x1="170" y1="205" x2="395" y2="205" stroke="#22c55e" stroke-width="6" />
+        <line id="e7" x1="290" y1="135" x2="395" y2="135" stroke="#22c55e" stroke-width="6" />
+
         <!-- Edge labels -->
-        <text id="l1" x="135" y="48" text-anchor="middle">x1</text>
-        <text id="l2" x="34" y="128" text-anchor="middle">x2</text>
-        <text id="l3" x="148" y="138" text-anchor="middle">x3</text>
-        <text id="l4" x="285" y="48" text-anchor="middle">x4</text>
-        <text id="l5" x="210" y="210" text-anchor="middle">x5</text>
-        <text id="l6" x="392" y="128" text-anchor="middle">x6</text>
+        <text id="l1" x="102" y="88" text-anchor="middle">x1</text>
+        <text id="l2" x="102" y="186" text-anchor="middle">x2</text>
+        <text id="l3" x="235" y="92" text-anchor="middle">x3</text>
+        <text id="l4" x="282" y="52" text-anchor="middle">x4</text>
+        <text id="l5" x="235" y="184" text-anchor="middle">x5</text>
+        <text id="l6" x="282" y="224" text-anchor="middle">x6</text>
+        <text id="l7" x="342" y="124" text-anchor="middle">x7</text>
+
         <!-- Nodes -->
-        <circle cx="60" cy="60" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="60" y="64" text-anchor="middle">N1</text>
-        <circle cx="210" cy="60" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="210" y="64" text-anchor="middle">N2</text>
-        <circle cx="60" cy="190" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="60" y="194" text-anchor="middle">N3</text>
-        <circle cx="360" cy="60" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="360" y="64" text-anchor="middle">N4</text>
-        <circle cx="360" cy="190" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="360" y="194" text-anchor="middle">Out</text>
+        <circle cx="60" cy="135" r="19" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="60" y="139" text-anchor="middle">K1</text>
+        <circle cx="170" cy="65" r="19" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="170" y="69" text-anchor="middle">K2</text>
+        <circle cx="170" cy="205" r="19" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="170" y="209" text-anchor="middle">K3</text>
+        <circle cx="290" cy="135" r="19" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="290" y="139" text-anchor="middle">K4</text>
+        <circle cx="395" cy="135" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="3" /><text x="395" y="139" text-anchor="middle">K5</text>
       </svg>
       <p class="sub">Green &lt; 80% cap · Yellow 80–100% cap · Red &gt; 100% (Bottleneck)</p>
     </div>
 
     <div class="card">
-      <h2>Flow Table & Verification</h2>
+      <h2>Flow Table &amp; Verification</h2>
       <table>
-        <thead><tr><th>Road</th><th>Flow</th><th>Cap.</th><th>Status</th></tr></thead>
+        <thead><tr><th>Road</th><th>Flow</th><th>Cap.</th><th>Occ.</th><th>Status</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       <div class="norm">Residual norm <code>||Ax - b||_2</code> = <b id="resNorm">0</b></div>
@@ -89,19 +104,21 @@
   <div class="card">
     <h2>Follow: Predict → Compute → Compare → Interpret</h2>
     <div class="steps">
-      <div class="step"><b>1. Predict</b>Before clicking, which road will overload first when internal road <code>x3</code> is closed?</div>
-      <div class="step"><b>2. Compute</b>Toggle <code>road_closed</code> (0 → 1) and test <code>alpha = 0.5, 1.0, 2.0</code>.</div>
-      <div class="step"><b>3. Compare</b>Watch flow changes in the table and confirm <code>||Ax - b||_2 ≈ 10^-15</code>.</div>
-      <div class="step"><b>4. Interpret</b>Was your prediction right? Which <code>alpha</code> prevents bottlenecks?</div>
+      <div class="step"><b>1. Predict</b>Before clicking, which roads will exceed 100% capacity when Kuzey Bypass (<code>x4</code>) is closed?</div>
+      <div class="step"><b>2. Compute</b>Switch to <code>Pik Saat</code>, toggle <code>x4 Closed</code>, and sweep <code>alpha</code> between 0.2 and 3.0.</div>
+      <div class="step"><b>3. Compare</b>Compare flows and occupancy (%) with the table and confirm <code>||Ax - b||_2 ≈ 10^-13</code> to <code>10^-15</code>.</div>
+      <div class="step"><b>4. Interpret</b>Can adjusting <code>alpha</code> resolve the bottleneck when <code>x4 = 0</code>? Why or why not?</div>
     </div>
   </div>
 </div>
 
 <script>
-const cap = [120, 120, 80, 120, 140, 140];
+const C = [700, 700, 450, 750, 420, 650, 550];
+const bNormal = [1000, 400, 300, 400, 0, 0, 0];
+const bPik = [1150, 450, 350, 450, 0, 0, 0];
 let closed = false;
 
-function solve(A, b) {
+function solvePA_LU(A, b) {
   const n = b.length;
   const M = A.map((r, i) => [...r, b[i]]);
   for (let i = 0; i < n; i++) {
@@ -121,24 +138,26 @@ function solve(A, b) {
 
 function update() {
   const a = parseFloat(document.getElementById('alpha').value);
+  const scen = document.getElementById('scenario').value;
   document.getElementById('alphaVal').textContent = a.toFixed(1);
-  // Conservation at N1 (in=180), N2, N3, N4, Out (out=180 -> redundant) + route-balance equations
+
   const A = [
-    [1, 1, 0, 0, 0, 0],         // x1 + x2 = 180
-    [1, 0, -1, -1, 0, 0],       // x1 - x3 - x4 = 0
-    [0, 1, 1, 0, -1, 0],        // x2 + x3 - x5 = 0
-    [0, 0, 0, 1, 0, -1],        // x4 - x6 = 0
-    [1, -a, 0, 0, 0, 0],        // x1 - alpha*x2 = 0
-    closed ? [0, 0, 1, 0, 0, 0] : [0, 0, 1, -0.4, 0, 0] // x3 = 0 or x3 = 0.4*x4
+    [ 1,  1, 0,  0, 0,  0,  0], // K1
+    [-1,  0, 1,  1, 0,  0,  0], // K2
+    [ 0, -1, 0,  0, 1,  1,  0], // K3
+    [ 0,  0, 1,  0, 1,  0, -1], // K4
+    [ 1, -a, 0,  0, 0,  0,  0], // RB1: x1 = alpha * x2
+    closed ? [0, 0, 0, 1, 0, 0, 0] : [0, 0, 2, -1, 0, 0, 1], // x4=0 or RB2
+    [ 0,  0, 0,  0, 2, -2,  1]  // RB3
   ];
-  const b = [180, 0, 0, 0, 0, 0];
-  const x = solve(A, b);
+  const b = scen === 'Pik' ? bPik : bNormal;
+  const x = solvePA_LU(A, b);
 
   // Residual norm ||Ax - b||_2
   let sumSq = 0;
-  for (let i = 0; i < A.length; i++) {
+  for (let i = 0; i < 7; i++) {
     let s = 0;
-    for (let j = 0; j < 6; j++) s += A[i][j] * x[j];
+    for (let j = 0; j < 7; j++) s += A[i][j] * x[j];
     sumSq += (s - b[i]) ** 2;
   }
   document.getElementById('resNorm').textContent = Math.sqrt(sumSq).toExponential(2);
@@ -146,30 +165,33 @@ function update() {
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
   x.forEach((v, i) => {
-    const ratio = v / cap[i];
-    const color = (closed && i === 2) ? '#64748b' : ratio > 1 ? '#ef4444' : ratio >= 0.8 ? '#f59e0b' : '#22c55e';
-    const status = (closed && i === 2) ? 'Closed' : ratio > 1 ? 'Bottleneck' : ratio >= 0.8 ? 'Near Cap' : 'OK';
+    const occ = (v / C[i]) * 100;
+    const isClosed = closed && i === 3;
+    const color = isClosed ? '#64748b' : occ > 100 ? '#ef4444' : occ >= 80 ? '#f59e0b' : '#22c55e';
+    const status = isClosed ? 'Closed' : occ > 100 ? 'Bottleneck' : occ >= 80 ? 'Near Cap' : 'OK';
     const e = document.getElementById('e' + (i + 1));
     e.setAttribute('stroke', color);
-    e.setAttribute('stroke-dasharray', (closed && i === 2) ? '8 6' : 'none');
-    document.getElementById('l' + (i + 1)).textContent = `x${i+1}: ${v.toFixed(1)}`;
-    tbody.innerHTML += `<tr><td><b>x${i+1}</b></td><td>${v.toFixed(1)}</td><td>${cap[i]}</td><td><span class="badge" style="background:${color}">${status}</span></td></tr>`;
+    e.setAttribute('stroke-dasharray', isClosed ? '8 6' : 'none');
+    document.getElementById('l' + (i + 1)).textContent = `x${i+1}: ${v.toFixed(0)}`;
+    tbody.innerHTML += `<tr><td><b>x${i+1}</b></td><td>${v.toFixed(1)}</td><td>${C[i]}</td><td>${occ.toFixed(1)}%</td><td><span class="badge" style="background:${color}">${status}</span></td></tr>`;
   });
 }
 
 document.getElementById('toggleClose').addEventListener('click', (e) => {
   closed = !closed;
   e.target.classList.toggle('active', closed);
-  e.target.textContent = closed ? 'road_closed = 1 (x3 Closed)' : 'road_closed = 0 (All Open)';
+  e.target.textContent = closed ? 'x4 = 0 (Closed)' : 'x4 Open (Kuzey Bypass)';
   update();
 });
 document.getElementById('alpha').addEventListener('input', update);
+document.getElementById('scenario').addEventListener('change', update);
 document.getElementById('resetBtn').addEventListener('click', () => {
   closed = false;
   document.getElementById('alpha').value = 1.0;
+  document.getElementById('scenario').value = 'Normal';
   const btn = document.getElementById('toggleClose');
   btn.classList.remove('active');
-  btn.textContent = 'road_closed = 0 (All Open)';
+  btn.textContent = 'x4 Open (Kuzey Bypass)';
   update();
 });
 update();
