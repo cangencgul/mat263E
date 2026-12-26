@@ -27,19 +27,19 @@
 
   <div class="card">
     <h2>1. Sensitivity Analysis: α Sweep &amp; Safe Operating Range</h2>
-    <img src="grafik1_alpha_doluluk.png" alt="Alpha sweep and road occupancy across Normal, Peak, and Road Closed scenarios" />
+    <img src="figure1_alpha_usage.png" alt="Alpha sweep and road occupancy across Normal, Peak, and Road Closed scenarios" />
     <p class="note">Green shaded regions mark the safe <code>α</code> range where all 7 roads remain at or below 100% capacity. In the <b>Road Closed (x4 = 0)</b> scenario, no green region exists—adjusting <code>α</code> alone cannot eliminate overloading.</p>
   </div>
 
   <div class="card">
     <h2>2. Scenario Comparison (α = 1)</h2>
-    <img src="grafik2_senaryo_karsilastirma.png" alt="Road occupancy comparison across three scenarios at alpha = 1" />
+    <img src="figure2_scenarios.png" alt="Road occupancy comparison across three scenarios at alpha = 1" />
     <p class="note">When Kuzey Bypass (<code>x4</code>) is closed at <code>α = 1</code>, flow reroutes heavily to <code>x3</code> (~200% capacity) and <code>x7</code> (~130% capacity), creating severe bottlenecks.</p>
   </div>
 
   <div class="card">
     <h2>3. Verification &amp; Sensor Noise Sensitivity</h2>
-    <img src="grafik3_sensor_gurultusu.png" alt="Per-road deviation under 5 percent sensor noise and relative error vs theoretical upper bound" />
+    <img src="figure3_sensor_error.png" alt="Per-road deviation under 5 percent sensor noise and relative error vs theoretical upper bound" />
     <p class="note">A 5% input perturbation in <code>b</code> produces the largest relative deviation on road <code>x7</code> (~18%), yet the overall <code>l2</code> and <code>linf</code> relative errors remain well below the theoretical condition-number upper bounds.</p>
   </div>
 </div>
