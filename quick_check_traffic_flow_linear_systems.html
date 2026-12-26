@@ -530,7 +530,7 @@
       <div class="start-card">
         <div class="course-badge">MAT263E • Computational Linear Algebra</div>
         <h1 class="start-title">Quick Check: Traffic Flow &amp; Linear Systems</h1>
-        <p class="start-subtitle">4 questions &bull; Speed bonus scoring &bull; No login required</p>
+        <p class="start-subtitle">5 questions &bull; Speed bonus scoring &bull; No login required</p>
 
         <div class="shape-preview" aria-hidden="true">
           <div class="shape-dot answer-red">
@@ -554,7 +554,7 @@
     <!-- QUIZ SCREEN -->
     <section id="quiz-screen" class="screen" aria-label="Quiz Question">
       <div class="quiz-topbar">
-        <div id="progress-pill" class="stat-pill">Question 1/4</div>
+        <div id="progress-pill" class="stat-pill">Question 1/5</div>
         <div class="stat-group">
           <div id="streak-pill" class="stat-pill streak-pill" style="display: none;">🔥 Streak: 0</div>
           <div id="score-pill" class="stat-pill">Score: 0</div>
@@ -603,7 +603,7 @@
             <div class="summary-label">Accuracy</div>
           </div>
           <div class="summary-box">
-            <div id="final-correct" class="summary-value">0/4</div>
+            <div id="final-correct" class="summary-value">0/5</div>
             <div class="summary-label">Correct</div>
           </div>
         </div>
@@ -624,31 +624,31 @@
       const MAX_POINTS = 1000;
 
       // Quiz questions, options, correct answers, and explanations
-      const QUIZ_DATA = [
+const QUIZ_DATA = [
         {
-          question: "Why do intersection flow-conservation equations (\u03A3 In = \u03A3 Out) alone usually fail to produce a unique solution?",
+          question: "In the 5-intersection (K1\u2013K5), 7-road network, why do flow-conservation equations (\u03A3 In = \u03A3 Out) alone fail to produce a unique solution?",
           options: [
             { key: "A", text: "The matrix A is always symmetric." },
-            { key: "B", text: "The system is underdetermined because m intersections yield at most m-1 independent equations." },
+            { key: "B", text: "Conservation yields only 4 independent equations for 7 unknowns, leaving 3 free variables." },
             { key: "C", text: "Traffic flows cannot be represented as linear equations." },
             { key: "D", text: "All diagonal entries are nonzero." }
           ],
           correct: "B",
-          explanation: "Additional route-balance equations are needed to make the system square and uniquely solvable."
+          explanation: "Three additional route-balance equations are needed to make the system 7\u00D77 and uniquely solvable."
         },
         {
-          question: "Why is partial pivoting (PA = LU) required when solving sparse traffic-flow matrices with Gaussian elimination?",
+          question: "Why is partial pivoting (PA = LU) preferred for numerical stability when solving sparse traffic-flow matrices with Gaussian elimination?",
           options: [
             { key: "A", text: "It makes the matrix symmetric positive definite." },
             { key: "B", text: "It reduces the number of unknowns in the network." },
-            { key: "C", text: "It prevents division by zero (when diagonal entries are 0) and improves numerical stability." },
+            { key: "C", text: "It avoids zero pivots (e.g., when x4 is closed or diagonal entries are 0) and limits round-off error." },
             { key: "D", text: "It guarantees that all traffic flows are positive." }
           ],
           correct: "C",
-          explanation: "Flow matrices frequently contain zero diagonal entries, so row swaps are necessary."
+          explanation: "Row swaps in PA = LU prevent zero-pivot division and improve numerical stability."
         },
         {
-          question: "Suppose you test 5 different traffic inflow vectors (b\u2081, ..., b\u2085) during the day while the road network (A) stays fixed. Why is PA = LU more efficient than running Gaussian elimination from scratch each time?",
+          question: "Suppose you test Normal and Peak Hour inflow vectors (b) while the road network (A) stays fixed. Why is PA = LU more efficient than running Gaussian elimination from scratch each time?",
           options: [
             { key: "A", text: "The O(n\u00B3) factorization is computed only once; each new b only needs O(n\u00B2) forward/back substitution." },
             { key: "B", text: "LU decomposition skips back substitution entirely." },
@@ -659,18 +659,29 @@
           explanation: "Reusing the L and U factors saves significant computation across multiple scenarios."
         },
         {
-          question: "A very small residual norm (\u2016Ax - b\u2016\u2082 \u2248 10\u207B\u00B9\u2075) confirms that:",
+          question: "When Kuzey Bypass (x4) is closed (x4 = 0) under Normal demand, what happens if you sweep the signal ratio \u03B1 between 0.2 and 3.0?",
           options: [
-            { key: "A", text: "No road in the real city will ever experience congestion." },
-            { key: "B", text: "Our linear model assumptions are 100% realistic." },
-            { key: "C", text: "The computed vector x satisfies the linear system Ax = b to machine precision." },
-            { key: "D", text: "The matrix A has a condition number of zero." }
+            { key: "A", text: "Increasing \u03B1 always eliminates all bottlenecks." },
+            { key: "B", text: "No \u03B1 value keeps all 7 roads at or below 100% capacity." },
+            { key: "C", text: "Only road x1 exceeds capacity." },
+            { key: "D", text: "The system becomes symmetric positive definite." }
+          ],
+          correct: "B",
+          explanation: "Closing x4 forces excessive rerouting (especially onto x3 and x7), so adjusting \u03B1 alone cannot resolve the overload."
+        },
+        {
+          question: "A 5% sensor noise is added to b. Even though the global relative error (\u2016\u0394x\u2016/\u2016x\u2016) stays below the condition-number upper bound, what happens locally?",
+          options: [
+            { key: "A", text: "Every road deviates by exactly 5%." },
+            { key: "B", text: "The residual norm \u2016Ax - b\u2016 jumps to infinity." },
+            { key: "C", text: "Low-flow road x7 shows a much larger local percentage deviation (~18%)." },
+            { key: "D", text: "The matrix A loses full rank." }
           ],
           correct: "C",
-          explanation: "A tiny residual verifies numerical accuracy of the solver, not real-world model validity."
+          explanation: "Global norms can mask large percentage deviations in smaller components like x7."
         }
       ];
-
+      
       // Kahoot-style visual styles & inline SVG icons for A, B, C, D
       const BUTTON_STYLES = [
         {
