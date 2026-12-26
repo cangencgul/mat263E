@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MAT263E – Numerical Results & Verification</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); padding:24px 16px; line-height:1.5; }
+  .wrap { max-width:980px; margin:0 auto; display:grid; gap:20px; }
+  .card { background:var(--card); border:1px solid #334155; border-radius:12px; padding:20px; }
+  h1 { font-size:1.45rem; margin:0 0 6px; }
+  h2 { font-size:1.08rem; margin:0 0 10px; color:var(--accent); }
+  .sub { color:var(--muted); font-size:0.92rem; margin:0; }
+  img { width:100%; height:auto; border-radius:8px; background:#fff; padding:6px; margin-top:10px; display:block; }
+  p.note { font-size:0.92rem; color:#e2e8f0; margin:12px 0 0; }
+  code { background:#0f172a; padding:2px 6px; border-radius:4px; color:#7dd3fc; font-size:0.88rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Numerical Results &amp; Verification (MAT263E)</h1>
+    <p class="sub">7-road urban traffic flow model (<code>A(α)x = b</code>) solved via partial pivoting (<code>PA = LU</code>) in MATLAB.</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Sensitivity Analysis: α Sweep &amp; Safe Operating Range</h2>
+    <img src="grafik1_alpha_doluluk.png" alt="Alpha sweep and road occupancy across Normal, Peak, and Road Closed scenarios" />
+    <p class="note">Green shaded regions mark the safe <code>α</code> range where all 7 roads remain at or below 100% capacity. In the <b>Road Closed (x4 = 0)</b> scenario, no green region exists—adjusting <code>α</code> alone cannot eliminate overloading.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Scenario Comparison (α = 1)</h2>
+    <img src="grafik2_senaryo_karsilastirma.png" alt="Road occupancy comparison across three scenarios at alpha = 1" />
+    <p class="note">When Kuzey Bypass (<code>x4</code>) is closed at <code>α = 1</code>, flow reroutes heavily to <code>x3</code> (~200% capacity) and <code>x7</code> (~130% capacity), creating severe bottlenecks.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Verification &amp; Sensor Noise Sensitivity</h2>
+    <img src="grafik3_sensor_gurultusu.png" alt="Per-road deviation under 5 percent sensor noise and relative error vs theoretical upper bound" />
+    <p class="note">A 5% input perturbation in <code>b</code> produces the largest relative deviation on road <code>x7</code> (~18%), yet the overall <code>l2</code> and <code>linf</code> relative errors remain well below the theoretical condition-number upper bounds.</p>
+  </div>
+</div>
+</body>
+</html>
