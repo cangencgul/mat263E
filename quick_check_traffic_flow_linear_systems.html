@@ -624,61 +624,61 @@
       const MAX_POINTS = 1000;
 
       // Quiz questions, options, correct answers, and explanations
-const QUIZ_DATA = [
+      const QUIZ_DATA = [
         {
-          question: "In the 5-intersection (K1\u2013K5), 7-road network, why do flow-conservation equations (\u03A3 In = \u03A3 Out) alone fail to produce a unique solution?",
+          question: "In the 5-node, 7-road network, why aren't flow-conservation equations alone enough?",
           options: [
-            { key: "A", text: "The matrix A is always symmetric." },
-            { key: "B", text: "Conservation yields only 4 independent equations for 7 unknowns, leaving 3 free variables." },
-            { key: "C", text: "Traffic flows cannot be represented as linear equations." },
-            { key: "D", text: "All diagonal entries are nonzero." }
+            { key: "A", text: "Matrix A is always symmetric." },
+            { key: "B", text: "4 equations leave 3 free variables." },
+            { key: "C", text: "Traffic flows are nonlinear." },
+            { key: "D", text: "All diagonal entries are zero." }
           ],
           correct: "B",
-          explanation: "Three additional route-balance equations are needed to make the system 7\u00D77 and uniquely solvable."
+          explanation: "We need 3 extra route-balance equations to get a 7\u00D77 system with a unique solution."
         },
         {
-          question: "Why is partial pivoting (PA = LU) preferred for numerical stability when solving sparse traffic-flow matrices with Gaussian elimination?",
+          question: "Why is partial pivoting (PA = LU) preferred for this sparse traffic matrix?",
           options: [
-            { key: "A", text: "It makes the matrix symmetric positive definite." },
-            { key: "B", text: "It reduces the number of unknowns in the network." },
-            { key: "C", text: "It avoids zero pivots (e.g., when x4 is closed or diagonal entries are 0) and limits round-off error." },
-            { key: "D", text: "It guarantees that all traffic flows are positive." }
+            { key: "A", text: "Makes A symmetric positive definite." },
+            { key: "B", text: "Reduces the number of unknowns." },
+            { key: "C", text: "Avoids zero pivots and improves stability." },
+            { key: "D", text: "Guarantees positive flow values." }
           ],
           correct: "C",
-          explanation: "Row swaps in PA = LU prevent zero-pivot division and improve numerical stability."
+          explanation: "Row swaps prevent division by zero and limit round-off error."
         },
         {
-          question: "Suppose you test Normal and Peak Hour inflow vectors (b) while the road network (A) stays fixed. Why is PA = LU more efficient than running Gaussian elimination from scratch each time?",
+          question: "Why reuse PA = LU for both Normal and Peak Hour inflow vectors (b)?",
           options: [
-            { key: "A", text: "The O(n\u00B3) factorization is computed only once; each new b only needs O(n\u00B2) forward/back substitution." },
-            { key: "B", text: "LU decomposition skips back substitution entirely." },
-            { key: "C", text: "PA = LU eliminates the need to check residuals." },
-            { key: "D", text: "Each inflow vector requires a different pivot matrix P." }
+            { key: "A", text: "Factor once; solve each b in O(n\u00B2)." },
+            { key: "B", text: "It skips back substitution completely." },
+            { key: "C", text: "It removes the need for residuals." },
+            { key: "D", text: "It works even if A changes every time." }
           ],
           correct: "A",
-          explanation: "Reusing the L and U factors saves significant computation across multiple scenarios."
+          explanation: "Computing L and U once saves significant work across multiple scenarios."
         },
         {
-          question: "When Kuzey Bypass (x4) is closed (x4 = 0) under Normal demand, what happens if you sweep the signal ratio \u03B1 between 0.2 and 3.0?",
+          question: "When road x4 is closed (x4 = 0), what happens as you vary \u03B1 from 0.2 to 3.0?",
           options: [
-            { key: "A", text: "Increasing \u03B1 always eliminates all bottlenecks." },
-            { key: "B", text: "No \u03B1 value keeps all 7 roads at or below 100% capacity." },
+            { key: "A", text: "Higher \u03B1 removes all bottlenecks." },
+            { key: "B", text: "No \u03B1 keeps all roads \u2264 100%." },
             { key: "C", text: "Only road x1 exceeds capacity." },
-            { key: "D", text: "The system becomes symmetric positive definite." }
+            { key: "D", text: "Matrix A becomes symmetric." }
           ],
           correct: "B",
-          explanation: "Closing x4 forces excessive rerouting (especially onto x3 and x7), so adjusting \u03B1 alone cannot resolve the overload."
+          explanation: "Closing x4 forces heavy rerouting (especially x3 and x7), so \u03B1 alone cannot fix it."
         },
         {
-          question: "A 5% sensor noise is added to b. Even though the global relative error (\u2016\u0394x\u2016/\u2016x\u2016) stays below the condition-number upper bound, what happens locally?",
+          question: "Under 5% sensor noise in b, what happens to the local error on road x7?",
           options: [
-            { key: "A", text: "Every road deviates by exactly 5%." },
-            { key: "B", text: "The residual norm \u2016Ax - b\u2016 jumps to infinity." },
-            { key: "C", text: "Low-flow road x7 shows a much larger local percentage deviation (~18%)." },
-            { key: "D", text: "The matrix A loses full rank." }
+            { key: "A", text: "Every road shifts by exactly 5%." },
+            { key: "B", text: "The residual norm blows up." },
+            { key: "C", text: "Low-flow road x7 shifts by ~18%." },
+            { key: "D", text: "Matrix A loses full rank." }
           ],
           correct: "C",
-          explanation: "Global norms can mask large percentage deviations in smaller components like x7."
+          explanation: "Global norms can hide large percentage deviations in small components like x7."
         }
       ];
       
